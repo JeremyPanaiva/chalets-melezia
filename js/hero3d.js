@@ -164,7 +164,7 @@ vec3 gradeLight(vec3 c, float interior) {
   return c;
 }
 vec3 grade(vec3 c, float interior) {
-  return mix(gradeDark(c, interior), gradeLight(c, interior), uTheme);
+  return mix(vec3(luma(c)), c, 0.88);
 }
 
 void main() {
@@ -180,10 +180,10 @@ void main() {
   // ---------------- Extérieur ----------------
   if (t < 0.999) {
     float travel = smoothstep(0.0, 0.8, p);
-    float zoom = 1.10 + 0.50 * travel + 1.9 * t * t + (1.0 - uIntro) * 0.06;
-    float rot = -0.03 * travel;
+    float zoom = 1.10 + 0.50 * travel + 2.4 * t * t + (1.0 - uIntro) * 0.06;
+    float rot = 0.0;
     vec2 drift = vec2(sin(uTime * 0.071), cos(uTime * 0.053)) * 0.0035;
-    vec2 par = uMouse * 0.020 + drift;
+    vec2 par = uMouse * 0.008 + drift;
     float dolly = 0.16 * smoothstep(0.0, 0.85, p) + 0.08 * t;
     vec2 center = mix(vec2(0.5, 0.52), uExtFocal, 0.25 + 0.75 * smoothstep(0.0, 0.75, p));
     // parallaxe itérative (2 raffinements)
@@ -200,7 +200,7 @@ void main() {
     vec3 b1 = textureLod(tExt, uv, 2.5 + bias * 0.5).rgb;
     vec3 b2 = textureLod(tExt, uv, 4.5 + bias * 0.3).rgb;
     vec3 b3 = textureLod(tExt, uv, 6.0).rgb;
-    float glow = mix(0.45, 0.18, uTheme) * (0.7 + 1.4 * smoothstep(0.05, 0.7, p) + 1.2 * t);
+    float glow = 0.0 * mix(0.45, 0.18, uTheme) * (0.7 + 1.4 * smoothstep(0.05, 0.7, p) + 1.2 * t);
     vec3 bloom = warmMask(b1) * b1 * 0.5 + warmMask(b2) * b2 * 0.9 + warmMask(b3) * b3 * 1.2;
     ext += bloom * glow * vec3(1.0, 0.82, 0.62);
 
@@ -211,7 +211,7 @@ void main() {
       vec3 s = textureLod(tExt, uv + vec2(fi * 0.018, 0.0), 4.0).rgb;
       streak += warmMask(s) * s * exp(-abs(fi) * 0.38);
     }
-    ext += streak * vec3(1.0, 0.68, 0.36) * 0.07 * (0.5 + 1.5 * uSweepAmt + t) * mix(1.0, 0.35, uTheme);
+    ext += streak * vec3(1.0, 0.68, 0.36) * 0.0 * (0.5 + 1.5 * uSweepAmt + t) * mix(1.0, 0.35, uTheme);
 
     ext = grade(ext, 0.0);
   }
@@ -225,14 +225,14 @@ void main() {
     float n = fbm(vec2(suv.x * uAspect, suv.y) * 2.4 + vec2(uTime * 0.035, -uTime * 0.025));
     float field = r * 0.78 + n * 0.42;
     float edge = mix(-0.12, 1.42, t);
-    m = smoothstep(edge + 0.015, edge - 0.11, field);
-    rim = exp(-pow((field - edge + 0.03) / 0.022, 2.0)) * smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.88, t);
+    m = smoothstep(0.42, 0.80, t);
+    rim = 0.0;
 
     float settle = 1.0 - t;
     float post = smoothstep(CFG_TEND, 1.0, p);
     float zoom = 1.10 + 0.55 * settle * settle + 0.04 * post;
     vec2 drift = vec2(sin(uTime * 0.06 + 1.3), cos(uTime * 0.047)) * 0.003;
-    vec2 par = uMouse * 0.016 + drift;
+    vec2 par = uMouse * 0.006 + drift;
     vec2 center = mix(uIntFocal, vec2(0.5), 0.55 + 0.45 * t);
     float rot = 0.025 * settle * settle;
     float dolly = 0.18 * settle + 0.06 * post;
@@ -248,7 +248,7 @@ void main() {
     inn.g = texture(tInt, uv, bias).g;
     inn.b = texture(tInt, uv - off, bias).b;
     vec3 b2 = textureLod(tInt, uv, 4.5).rgb;
-    inn += warmMask(b2) * b2 * mix(0.35, 0.12, uTheme);
+    
     inn = grade(inn, 1.0);
   }
 
@@ -346,7 +346,7 @@ void main() {
   vec2 uv = vUv;
   vec2 c = uv - 0.5;
   float r2 = dot(c, c);
-  vec2 off = c * r2 * 0.022;
+  vec2 off = vec2(0.0);
   vec3 col;
   col.r = texture(tScene, uv - off).r;
   col.g = texture(tScene, uv - off * 0.5).g;
@@ -355,7 +355,7 @@ void main() {
   // vignette
   vec2 vc = c * vec2(uRes.x / uRes.y * 0.78, 1.0);
   float v = smoothstep(0.95, 0.18, length(vc));
-  col *= mix(1.0, v, mix(0.62, 0.30, uTheme));
+  col *= mix(1.0, v, 0.18);
   col = toSRGB(col);
   // grain fin
   float g = hash12(uv * uRes + fract(uTime * 7.31) * 513.0) - 0.5;
@@ -467,7 +467,7 @@ export function initHero(canvas, opts = {}) {
     size: 0.010, fall: -0.035, swirl: 0.35, focus: 3.2, aperture: 0.03, depth: 9, twinkle: 1, additive: true,
   });
   motes.renderOrder = 2;
-  scene.add(snow, motes);
+  // v3 : ni neige ni poussières dorées
 
   /* ---------- passe finale ---------- */
   const finalScene = new THREE.Scene();
@@ -584,7 +584,7 @@ export function initHero(canvas, opts = {}) {
     let intro = 0, introSweep = -1;
     if (loaded) {
       const s = reduced ? 10 : (performance.now() - introStart) / 1000;
-      intro = smooth(0, 2.4, s);
+      intro = 1;
       introSweep = clamp01((s - 0.9) / 4.2);
     }
     // balayage doré : une fois à l'arrivée, puis piloté par le scroll
@@ -602,13 +602,13 @@ export function initHero(canvas, opts = {}) {
     photoU.uTheme.value = themeVal;
     photoU.uIntro.value = intro;
     photoU.uSweep.value = sweep;
-    photoU.uSweepAmt.value = sweepAmt;
+    photoU.uSweepAmt.value = 0;
     photoU.uMouse.value.copy(mouse);
 
     finalU.uTime.value = time;
     finalU.uIntro.value = intro;
     finalU.uTheme.value = themeVal;
-    finalU.uGrain.value = THREE.MathUtils.lerp(0.032, 0.022, themeVal);
+    finalU.uGrain.value = 0;
     const bd = CFG.bg.dark, bl = CFG.bg.light;
     finalU.uBg.value.set(
       THREE.MathUtils.lerp(bd[0], bl[0], themeVal),
