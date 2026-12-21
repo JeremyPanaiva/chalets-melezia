@@ -35,7 +35,7 @@ h3{font-size:28px;line-height:1.15}
 .nav.is-solid{background:rgba(14,20,23,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 
 /* 1. Ouverture */
-.hero{height:460vh;background:var(--night)}
+.hero{height:560vh;background:var(--night)}
 .hero__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .hero__photo,.hero__canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero__canvas{opacity:0;transition:opacity 1.2s}
@@ -183,7 +183,7 @@ address a{text-decoration:none}address a:hover{text-decoration:underline}
   body{font-size:16px}
   .nav{height:68px}
   .nav__logo img{width:116px}
-  .hero{height:400vh}
+  .hero{height:480vh}
   .scene--title{bottom:150px}
   .hero__by{bottom:28px}.hero__by img{width:40px}
   .hero__hint{display:none}

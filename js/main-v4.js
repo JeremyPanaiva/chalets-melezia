@@ -38,10 +38,10 @@ if (reduced) {
 
   const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
   tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .12, ease: 'none' }, .05)
-    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .08, ease: 'none' }, .30)
-    .to('.scene--mid', { opacity: 0, y: -30, duration: .08, ease: 'none' }, .48)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .07, ease: 'none' }, .86)
-    .to('.scene--in', { opacity: 0, duration: .05, ease: 'none' }, .95)
+    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .06, ease: 'none' }, .20)
+    .to('.scene--mid', { opacity: 0, y: -30, duration: .06, ease: 'none' }, .34)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .05, ease: 'none' }, .66)
+    .to('.scene--in', { opacity: 0, duration: .05, ease: 'none' }, .75)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
