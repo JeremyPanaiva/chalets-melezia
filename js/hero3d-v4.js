@@ -440,7 +440,7 @@ export function initHero(canvas, opts = {}) {
     uHasDepth: { value: 0 }, uExtAspect: { value: 16 / 9 }, uIntAspect: { value: 16 / 9 },
     uAspect: { value: 1 }, uP: { value: 0 }, uT: { value: 0 }, uTime: { value: 0 },
     uTheme: { value: themeVal }, uIntro: { value: 0 }, uSweep: { value: 0 }, uSweepAmt: { value: 0 },
-    uMouse: { value: new THREE.Vector2() }, uFog: { value: 1 }, uFly: { value: 0 },
+    uMouse: { value: new THREE.Vector2() }, uFog: { value: 0 }, uFly: { value: 0 },
     uExtFocal: { value: new THREE.Vector2(...CFG.extFocal) },
     uIntFocal: { value: new THREE.Vector2(...CFG.intFocal) },
   };
@@ -618,7 +618,7 @@ export function initHero(canvas, opts = {}) {
     }
 
     photoU.uP.value = p;
-    photoU.uFog.value = 1 - smooth(0.02, 0.36, p);
+    photoU.uFog.value = 0;
     photoU.uFly.value = p;
     photoU.uT.value = t;
     photoU.uTime.value = time;

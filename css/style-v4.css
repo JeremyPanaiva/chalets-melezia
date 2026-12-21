@@ -62,10 +62,15 @@ h3{font-size:28px;line-height:1.15}
 .explore__stage{position:relative;height:100vh;height:100svh;overflow:hidden}
 .explore__map{position:absolute;inset:0;width:100%;height:100%}
 .explore__zoom{transition:transform 1.6s cubic-bezier(.22,.7,.2,1)}
-.explore__dim{fill:#0E1417;opacity:.5;transition:opacity .6s}
-.explore.is-hover .explore__dim{opacity:.68}
-.lot{fill:rgba(238,241,242,0);stroke:rgba(238,241,242,0);stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .5s,stroke .5s}
-.lot.is-on{fill:rgba(238,241,242,.08);stroke:rgba(238,241,242,.85)}
+.explore__dim{fill:#0E1417;opacity:.38;pointer-events:none}
+.lot{fill:transparent;stroke:none;cursor:pointer}
+.pin{pointer-events:none;opacity:.75;transition:opacity .6s}
+.pin line{stroke:#EEF1F2;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.7}
+.pin circle{fill:#EEF1F2}
+.pin text{fill:#EEF1F2;font-family:var(--display);font-size:46px;text-anchor:middle}
+.explore.is-hover .pin{opacity:.25}
+.explore.is-hover .pin.is-on{opacity:1}
+.explore.is-open .pin{opacity:0}
 .explore__panel{position:absolute;left:var(--pad);top:50%;transform:translateY(-50%);width:min(380px,40vw);pointer-events:none}
 .explore__panel>*{pointer-events:auto}
 .explore__intro p{margin-top:16px;color:var(--on-night-2)}
@@ -209,3 +214,9 @@ address a{text-decoration:none}address a:hover{text-decoration:underline}
   .dock.is-on{transform:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+/* v4.1 : lisibilité de la fiche, repères cachés au zoom */
+.explore.is-open .pin,.explore.is-open .pin.is-on{opacity:0}
+.explore__stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(14,20,23,.78),rgba(14,20,23,.35) 34%,transparent 55%);opacity:0;transition:opacity .6s}
+.explore.is-hover .explore__stage::after{opacity:1}
+.explore__panel,.explore__list,.explore__back,.explore__note{z-index:1}
+@media (max-width:760px){.explore__stage::after{display:none}}

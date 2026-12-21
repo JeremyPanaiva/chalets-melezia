@@ -26,9 +26,11 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 if (reduced) {
   hero.classList.add('is-still');
 } else {
-  import('./hero3d-v4.js').then(async m => {
+  startSequence().catch(() => import('./hero3d-v4.js').then(async m => {
     const h = m.initHero($('.hero__canvas'), { theme: 'dark' });
     if (await h.ready === false) throw new Error('3D indisponible');
+    return h;
+  })).then(h => {
     hero.classList.add('is-live');
     ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom bottom',
       onUpdate: s => h.setProgress(s.progress), onRefresh: s => h.setProgress(s.progress) });
@@ -42,6 +44,46 @@ if (reduced) {
     .to('.scene--in', { opacity: 0, duration: .05, ease: 'none' }, .95)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
+}
+
+/* Survol filmé : suite d'images WebP lue au défilement (assets/seq). Sans elle, on garde l'ouverture WebGL. */
+async function startSequence() {
+  const r = await fetch('assets/seq/manifest.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('pas de séquence');
+  const { count, pad = 4, ext = 'webp' } = await r.json();
+  const small = innerWidth < 760;
+  const dir = small && (await fetch('assets/seq/m/manifest.json', { method: 'HEAD' })).ok ? 'assets/seq/m/' : 'assets/seq/';
+  const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
+  const frames = new Array(count);
+  const src = i => dir + 'f-' + String(i + 1).padStart(pad, '0') + '.' + ext;
+  let want = 0, drawn = -1;
+  const load = i => {
+    if (frames[i]) return frames[i];
+    const im = new Image(); im.decoding = 'async'; im.src = src(i);
+    im.onload = () => { if (Math.abs(i - want) < 3) draw(); };
+    return (frames[i] = im);
+  };
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; drawn = -1; draw();
+  };
+  function draw() {
+    let i = want;
+    while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+    const im = frames[i];
+    if (!im || !im.complete || !im.naturalWidth || i === drawn) return;
+    const s = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
+    const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    drawn = i;
+  }
+  // d'abord une image sur 8, puis le reste, pour que le défilement réponde vite
+  load(0);
+  await new Promise((ok, ko) => { frames[0].onload = ok; frames[0].onerror = ko; });
+  for (let step of [8, 1]) for (let i = 0; i < count; i += step) load(i);
+  addEventListener('resize', size); size();
+  $('.hero__photo').style.visibility = 'hidden';
+  return { setProgress(p) { want = Math.round(Math.min(1, Math.max(0, p)) * (count - 1)); load(want); draw(); } };
 }
 
 /* Navigation */
@@ -73,7 +115,7 @@ $$('.fx').forEach(el => io.observe(el));
     C: { surface: '138 m²', rooms: '5', suite: 'À préciser' },
   };
   const sec = $('.explore'), card = $('.explore__card'), intro = $('.explore__intro');
-  const hole = $('.hole'), zoom = $('.explore__zoom'), back = $('.explore__back');
+  const pins = $$('.pin'), zoom = $('.explore__zoom'), back = $('.explore__back');
   const polys = $$('.lot'), btns = $$('.explore__list button');
   let hovered = null, opened = null;
   const center = p => { const b = p.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width, b.height]; };
@@ -82,7 +124,8 @@ $$('.fx').forEach(el => io.observe(el));
     polys.forEach(p => p.classList.toggle('is-on', p.dataset.lot === key));
     btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lot === key)));
     sec.classList.toggle('is-hover', !!key);
-    hole.setAttribute('points', key ? polys.find(p => p.dataset.lot === key).getAttribute('points') : '');
+    pins.forEach(p => p.classList.toggle('is-on', p.dataset.lot === key));
+    sec.classList.toggle('is-open', !!opened);
     if (!key) { card.hidden = true; intro.hidden = false; return; }
     const d = LOTS[key];
     $('[data-f=name]', card).textContent = 'Chalet ' + key;

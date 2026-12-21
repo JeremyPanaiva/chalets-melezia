@@ -60,22 +60,22 @@
 <section class="explore" id="chalets" aria-label="Les trois chalets">
   <div class="explore__stage">
     <svg class="explore__map" viewBox="0 0 2000 1125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vue d'ensemble des trois chalets">
-      <defs>
-        <mask id="hole"><rect width="2000" height="1125" fill="#fff"/><polygon class="hole" points="" fill="#000"/></mask>
-      </defs>
       <g class="explore__zoom">
         <image href="assets/gen/exterieur-crepuscule.jpg" width="2000" height="1125"/>
-        <rect class="explore__dim" width="2000" height="1125" mask="url(#hole)"/>
+        <rect class="explore__dim" width="2000" height="1125"/>
         <polygon class="lot" data-lot="A" points="390,478 538,360 612,424 616,782 440,742 424,640 420,500"/>
         <polygon class="lot" data-lot="B" points="612,424 685,368 760,410 880,445 1105,474 1100,492 1062,500 1062,822 890,826 860,778 616,782"/>
         <polygon class="lot" data-lot="C" points="1040,580 1300,432 1470,500 1600,520 1776,518 1795,552 1762,560 1762,815 1672,880 1100,886 1090,640 1060,600"/>
+        <g class="pin" data-lot="A" transform="translate(500,395)"><line y1="0" y2="-150"/><circle r="6"/><text x="0" y="-172">A</text></g>
+        <g class="pin" data-lot="B" transform="translate(690,385)"><line y1="0" y2="-110"/><circle r="6"/><text x="0" y="-132">B</text></g>
+        <g class="pin" data-lot="C" transform="translate(1300,445)"><line y1="0" y2="-150"/><circle r="6"/><text x="0" y="-172">C</text></g>
       </g>
     </svg>
 
     <div class="explore__panel">
       <div class="explore__intro">
         <h2>Les trois chalets</h2>
-        <p>Survolez un chalet pour découvrir sa fiche.</p>
+        <p>Choisissez un chalet pour découvrir sa fiche.</p>
       </div>
       <div class="explore__card" aria-live="polite" hidden>
         <h3 data-f="name">Chalet A</h3>
