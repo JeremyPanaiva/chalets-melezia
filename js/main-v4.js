@@ -22,7 +22,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); closeMenu(); goTo(t);
 }));
 
-/* 1. Ouverture : nuages, approche, entrée */
+/* 1. Ouverture : survol filmé de la vallée jusqu au salon */
 if (reduced) {
   hero.classList.add('is-still');
 } else {
