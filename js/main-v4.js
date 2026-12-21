@@ -1,0 +1,150 @@
+/* Les Chalets Mélézia v4. Voir DESIGN.md */
+const { gsap, ScrollTrigger, Lenis } = window;
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hero = $('.hero'), nav = $('.nav'), dock = $('.dock');
+gsap.registerPlugin(ScrollTrigger);
+document.documentElement.classList.add('js');
+
+/* Défilement doux */
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis({ duration: 1.25, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+const goTo = target => lenis ? lenis.scrollTo(target, { duration: 1.6, offset: 0 }) : target.scrollIntoView();
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href'));
+  if (!t) return;
+  e.preventDefault(); closeMenu(); goTo(t);
+}));
+
+/* 1. Ouverture : nuages, approche, entrée */
+if (reduced) {
+  hero.classList.add('is-still');
+} else {
+  import('./hero3d-v4.js').then(async m => {
+    const h = m.initHero($('.hero__canvas'), { theme: 'dark' });
+    if (await h.ready === false) throw new Error('3D indisponible');
+    hero.classList.add('is-live');
+    ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom bottom',
+      onUpdate: s => h.setProgress(s.progress), onRefresh: s => h.setProgress(s.progress) });
+  }).catch(() => { hero.classList.add('is-still'); ScrollTrigger.refresh(); });
+
+  const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .12, ease: 'none' }, .05)
+    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .08, ease: 'none' }, .30)
+    .to('.scene--mid', { opacity: 0, y: -30, duration: .08, ease: 'none' }, .48)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .07, ease: 'none' }, .86)
+    .to('.scene--in', { opacity: 0, duration: .05, ease: 'none' }, .95)
+    .to({}, { duration: .0 }, 1);
+  gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
+}
+
+/* Navigation */
+const burger = $('.nav__burger');
+function closeMenu() { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); }
+burger.addEventListener('click', () => burger.setAttribute('aria-expanded', String(nav.classList.toggle('is-open'))));
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+let formVisible = false;
+const onScroll = () => {
+  const past = scrollY > hero.offsetHeight - 100;
+  nav.classList.toggle('is-solid', past);
+  dock.classList.toggle('is-on', past && !formVisible);
+};
+addEventListener('scroll', onScroll, { passive: true });
+new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; onScroll(); }).observe($('.form'));
+onScroll();
+
+/* Apparitions */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+}), { rootMargin: '0px 0px -8% 0px' });
+$$('.fx').forEach(el => io.observe(el));
+
+/* 2. Explorateur des chalets */
+{
+  const LOTS = {
+    A: { surface: '151 m²', rooms: '5', suite: '1' },
+    B: { surface: '137 m²', rooms: '5', suite: '1' },
+    C: { surface: '138 m²', rooms: '5', suite: 'À préciser' },
+  };
+  const sec = $('.explore'), card = $('.explore__card'), intro = $('.explore__intro');
+  const hole = $('.hole'), zoom = $('.explore__zoom'), back = $('.explore__back');
+  const polys = $$('.lot'), btns = $$('.explore__list button');
+  let hovered = null, opened = null;
+  const center = p => { const b = p.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width, b.height]; };
+  const show = k => {
+    const key = opened || k;
+    polys.forEach(p => p.classList.toggle('is-on', p.dataset.lot === key));
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lot === key)));
+    sec.classList.toggle('is-hover', !!key);
+    hole.setAttribute('points', key ? polys.find(p => p.dataset.lot === key).getAttribute('points') : '');
+    if (!key) { card.hidden = true; intro.hidden = false; return; }
+    const d = LOTS[key];
+    $('[data-f=name]', card).textContent = 'Chalet ' + key;
+    $('[data-f=surface]', card).textContent = d.surface;
+    $('[data-f=rooms]', card).textContent = d.rooms;
+    $('[data-f=suite]', card).textContent = d.suite;
+    $('[data-choose]', card).dataset.choose = key;
+    card.hidden = false; intro.hidden = true;
+  };
+  const open = k => {
+    opened = k;
+    const [cx, cy, w, h] = center(polys.find(p => p.dataset.lot === k));
+    const s = Math.min(2.1, Math.max(1.4, 900 / Math.max(w, h * 1.6)));
+    const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
+    const tx = clamp(1000 - cx * s + (innerWidth > 760 ? 160 : 0), 2000 * (1 - s)), ty = clamp(562 - cy * s, 1125 * (1 - s));
+    zoom.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    back.hidden = false; show(k);
+  };
+  const close = () => { opened = null; zoom.style.transform = ''; back.hidden = true; show(hovered); };
+  polys.forEach(p => {
+    p.addEventListener('pointerenter', () => { hovered = p.dataset.lot; show(hovered); });
+    p.addEventListener('pointerleave', () => { hovered = null; show(null); });
+    p.addEventListener('click', () => open(p.dataset.lot));
+  });
+  btns.forEach(b => {
+    b.addEventListener('pointerenter', () => { if (!opened) show(b.dataset.lot); });
+    b.addEventListener('pointerleave', () => { if (!opened) show(null); });
+    b.addEventListener('click', () => opened === b.dataset.lot ? close() : open(b.dataset.lot));
+  });
+  back.addEventListener('click', close);
+  $('[data-choose]', card).addEventListener('click', e => { $('[name=chalet]').value = e.currentTarget.dataset.choose || ''; });
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onLeave: close, onLeaveBack: close });
+}
+
+/* 3. Pièces : fondu en plein écran, avance seul */
+{
+  const sec = $('.rooms'), figs = $$('.rooms__stage figure'), tabs = $$('.rooms__tabs button'), pause = $('.rooms__pause');
+  const DUR = 7000;
+  sec.style.setProperty('--dur', DUR / 1000 + 's');
+  let i = 0, timer = 0, playing = !reduced, seen = false;
+  const arm = () => { clearTimeout(timer); sec.classList.toggle('is-paused', !playing); if (playing && seen) timer = setTimeout(() => go(i + 1), DUR); };
+  const go = n => {
+    i = (n + figs.length) % figs.length;
+    figs.forEach((f, k) => { f.classList.toggle('is-on', k === i); if (k === (i + 1) % figs.length) $('img', f).loading = 'eager'; });
+    tabs.forEach((t, k) => { t.setAttribute('aria-pressed', 'false'); if (k === i) { void t.offsetWidth; t.setAttribute('aria-pressed', 'true'); } });
+    arm();
+  };
+  const label = () => { pause.textContent = playing ? 'Pause' : 'Lecture'; };
+  tabs.forEach((t, k) => t.addEventListener('click', () => { playing = false; label(); go(k); }));
+  pause.addEventListener('click', () => { playing = !playing; label(); arm(); });
+  let x0 = null;
+  sec.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  sec.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) go(i + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(i); else clearTimeout(timer); }, { threshold: .4 }).observe(sec);
+  label();
+}
+
+/* Carte satellite : chargée à la demande (pas de requête Google sans clic) */
+$('.map__load').addEventListener('click', e => {
+  const m = e.currentTarget.parentElement, f = $('iframe', m);
+  f.src = f.dataset.src; m.classList.add('is-on');
+});
+
+$('.form').addEventListener('submit', e => { e.preventDefault(); $('.form__ok').textContent = "Maquette : le formulaire n'envoie rien pour l'instant."; });
+addEventListener('load', () => ScrollTrigger.refresh());
