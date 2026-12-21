@@ -1,202 +1,250 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script>(function(){var q=new URLSearchParams(location.search),v=q.get('v');if(v&&v!=='1'){location.replace('./?v='+v+location.hash);return}if(v!=='1'){q.set('v','1');history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
+<script>/* Versions : ?v=1 première (sombre), ?v=2 orange, ?v=3 sobre (par défaut) */(function(){var P={'1':'v1.html','2':'v2.html','3':'./'},q=new URLSearchParams(location.search),v=q.get('v');if(v&&v!=='1'&&P[v]){location.replace(P[v]+'?v='+v+location.hash);return}if(v!=='1'){q.set('v','1');history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Les Chalets Mélézia · Trois chalets à La Salle-les-Alpes, Serre Chevalier</title>
-<meta name="description" content="Sopri construit trois chalets de 137 à 151 m² à La Salle-les-Alpes, exposés plein sud face au domaine de Serre Chevalier.">
-<script>(function(){var t=localStorage.getItem('melezia-theme-v2');if(t)document.documentElement.dataset.theme=t;})();</script>
+<title>Les Chalets Mélézia — Trois chalets de grand standing à Serre Chevalier</title>
+<meta name="description" content="À La Salle-les-Alpes, Sopri signe Les Chalets Mélézia : trois chalets de 137 à 151 m², exposés plein sud face au domaine skiable de Serre Chevalier.">
+<script>
+  // Thème mémorisé, sinon celui du système
+  (function(){ var t = localStorage.getItem('melezia-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); document.documentElement.dataset.theme = t; })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style-v1.css">
 </head>
 <body class="is-loading">
 
+<!-- ============ CHARGEMENT ============ -->
 <div class="loader" aria-hidden="true">
-  <img class="loader__logo" src="assets/img/logo-melezia.webp" alt="">
+  <img class="loader__logo logo-dark" src="assets/img/logo-melezia-blanc.webp" alt="">
+  <img class="loader__logo logo-light" src="assets/img/logo-melezia.webp" alt="">
   <div class="loader__bar"><span></span></div>
+  <p class="loader__txt">Serre Chevalier · La Salle-les-Alpes</p>
 </div>
 
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
+
+<!-- ============ EN-TÊTE ============ -->
 <header class="nav">
-  <a href="#top" class="nav__logo" aria-label="Les Chalets Mélézia, retour en haut">
-    <img class="logo-white" src="assets/img/logo-melezia-blanc.webp" alt="">
-    <img class="logo-color" src="assets/img/logo-melezia.webp" alt="">
+  <a href="#top" class="nav__logo">
+    <img class="logo-dark" src="assets/img/logo-melezia-blanc.webp" alt="Les Chalets Mélézia">
+    <img class="logo-light" src="assets/img/logo-melezia.webp" alt="">
   </a>
   <nav class="nav__links">
-    <a href="#lieu">Le lieu</a>
+    <a href="#projet">Le projet</a>
     <a href="#interieurs">Intérieurs</a>
     <a href="#chalets">Les chalets</a>
-    <a href="#acces">Accès</a>
+    <a href="#localisation">Localisation</a>
   </nav>
-  <a class="nav__tel" href="tel:+33682801334">06 82 80 13 34</a>
-  <button class="theme-toggle" aria-label="Passer en mode jour ou nuit" title="Jour / nuit"><span></span></button>
-  <a href="#contact" class="btn btn--small">Être rappelé</a>
+  <button class="theme-toggle" aria-label="Changer de mode clair / sombre" title="Mode clair / sombre">
+    <svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    <svg class="ico-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+  </button>
+  <a href="#contact" class="btn btn--ghost nav__cta">Être contacté</a>
   <button class="nav__burger" aria-label="Menu"><span></span><span></span></button>
 </header>
 
 <main id="top">
 
-<!-- OUVERTURE -->
+<!-- ============ OUVERTURE CINÉMATIQUE ============ -->
 <section class="hero" id="hero">
   <div class="hero__sticky">
     <canvas class="hero__canvas" id="hero3d"></canvas>
-    <img class="hero__fallback" src="assets/gen/exterieur-crepuscule.jpg" alt="">
-    <div class="hero__shade"></div>
-
+    <img class="hero__fallback" src="assets/img/01-exterieur.webp" data-gen="assets/gen/exterieur-crepuscule.jpg" alt="">
+    <div class="hero__veil"></div>
     <div class="hero__content">
-      <h1 class="hero__title"><span class="sr">Les Chalets Mélézia</span>
-        <img src="assets/img/logo-melezia-blanc.webp" alt="" class="hero__logo">
+      <p class="eyebrow hero__eyebrow"><span class="line"></span>Une réalisation Sopri<span class="line"></span></p>
+      <h1 class="hero__title">
+        <span class="mask"><span>Les Chalets</span></span>
+        <span class="mask"><em>Mélézia</em></span>
       </h1>
-      <p class="hero__lead">Trois chalets neufs à La Salle-les-Alpes, plein sud, face aux pistes de Serre Chevalier.</p>
+      <p class="hero__sub">Trois chalets de grand standing à Serre Chevalier</p>
     </div>
-
-    <dl class="hero__facts">
-      <div><dt>Lieu</dt><dd>La Salle-les-Alpes, 05240</dd></div>
-      <div><dt>Surfaces</dt><dd>137 à 151 m²</dd></div>
-      <div><dt>Pistes</dt><dd>8 min à pied</dd></div>
-      <div><dt>Programme</dt><dd>3 chalets</dd></div>
-    </dl>
-
-    <p class="hero__inside">Habiter la montagne avec douceur, dans un cocon chaleureux ouvert sur la nature.</p>
-    <p class="hero__hint">Faites défiler pour entrer</p>
+    <div class="hero__inside">
+      <p class="eyebrow">Bienvenue</p>
+      <p class="hero__inside-txt">«&nbsp;Habiter la montagne avec douceur, dans un cocon chaleureux ouvert sur la nature.&nbsp;»</p>
+    </div>
+    <div class="hero__scroll"><span>Entrer</span><i></i></div>
+    <div class="hero__coords">La Salle-les-Alpes — Hautes-Alpes</div>
   </div>
 </section>
 
-<!-- LE LIEU -->
-<section class="lieu" id="lieu">
-  <div class="wrap lieu__grid">
-    <h2 class="h-cond fx">Entre le vieux village et les pistes de Villeneuve</h2>
-    <div class="lieu__text">
-      <p class="fx">À La Salle-les-Alpes, Sopri construit trois chalets exposés plein sud, face au domaine skiable. Une adresse confidentielle, à quelques minutes à pied des pistes comme du vieux village.</p>
-      <p class="fx">Le nom vient du mélèze, l'arbre de la vallée. Son bois prend la lumière, se patine et traverse le temps. On le retrouve en façade, avec la pierre de luzerne.</p>
-      <table class="dist fx">
-        <tr><th>Vieux village</th><td>5 min à pied</td></tr>
-        <tr><th>Pistes de Villeneuve</th><td>8 min à pied</td></tr>
-        <tr><th>Domaine Serre Chevalier</th><td>250 km de pistes</td></tr>
-        <tr><th>Ensoleillement</th><td>près de 300 jours par an</td></tr>
-      </table>
+<!-- ============ LE PROJET ============ -->
+<section class="projet" id="projet">
+  <div class="wrap projet__grid">
+    <div class="projet__text">
+      <p class="eyebrow">01 — Le projet</p>
+      <p class="reveal-words big-text">Trois chalets exposés plein sud, face au domaine skiable. Une adresse confidentielle, à quelques minutes à pied des pistes comme du vieux village.</p>
+      <p class="reveal projet__p">Mélézia tient son nom du mélèze, l'arbre emblématique de la vallée. Son bois prend la lumière, se patine et traverse le temps. Le matin, le relief se découpe derrière les vitres&nbsp;; le soir, la lumière dorée gagne les pièces de vie.</p>
+    </div>
+    <div class="projet__visual tilt">
+      <div class="tilt__inner">
+        <img class="parallax-img" src="assets/img/02-interieur.webp" data-gen="assets/gen/suite-parentale.jpg" alt="Suite parentale avec vue sur les montagnes">
+      </div>
+      <div class="badge"><span>Bois de mélèze<br>du pays</span></div>
     </div>
   </div>
 </section>
 
-<!-- INTÉRIEURS : galerie à faire glisser -->
-<section class="gal" id="interieurs">
-  <div class="wrap gal__head">
-    <h2 class="h-cond fx">Intérieurs</h2>
-    <p class="fx">Bois de mélèze, pierre, lin. De grandes baies tournées vers les sommets. <span class="gal__tip">La galerie défile seule. Vous pouvez aussi la faire glisser.</span></p>
-  </div>
-  <div class="gal__viewport" data-drag-label="Glisser">
-    <div class="gal__track">
-      <figure class="gal__item gal__item--xl"><img src="assets/gen/salon-cheminee.jpg" alt="Séjour avec cheminée suspendue, poutres en mélèze et vue sur les sommets au coucher du soleil" draggable="false"><figcaption><span>Séjour</span> Cheminée suspendue, poutres apparentes</figcaption></figure>
-      <figure class="gal__item"><img src="assets/gen/suite-parentale.jpg" alt="Suite parentale ouverte sur un balcon en bois face aux montagnes" draggable="false"><figcaption><span>Suite parentale</span> Accès direct au balcon</figcaption></figure>
-      <figure class="gal__item gal__item--tall"><img src="assets/gen/detail-matieres.jpg" alt="Planche de mélèze, pierre et poignée en laiton" draggable="false"><figcaption><span>Matières</span> Mélèze, pierre, laiton</figcaption></figure>
-      <figure class="gal__item gal__item--xl"><img src="assets/gen/salle-de-bain.jpg" alt="Salle de bain avec baignoire îlot devant une grande baie sur les sommets" draggable="false"><figcaption><span>Salle de bain</span> Baignoire face aux sommets</figcaption></figure>
-      <figure class="gal__item"><img src="assets/img/03-interieur.webp" alt="Salle à manger sous charpente avec grandes baies" draggable="false"><figcaption><span>Pièce de vie</span> Sous charpente</figcaption></figure>
+<!-- ============ INTÉRIEURS : GALERIE ÉPINGLÉE ============ -->
+<section class="hgallery" id="interieurs">
+  <div class="hgallery__pin">
+    <div class="hgallery__head">
+      <p class="eyebrow">02 — Intérieurs</p>
+      <h2 class="display">Des volumes<br><em>pensés pour recevoir.</em></h2>
     </div>
+    <div class="hgallery__track">
+      <figure class="hcard hcard--wide"><div class="hcard__img"><img src="assets/img/02-interieur.webp" data-gen="assets/gen/salon-cheminee.jpg" alt="Le séjour et sa cheminée"></div><figcaption><span>01</span>Le séjour au coin du feu</figcaption></figure>
+      <figure class="hcard"><div class="hcard__img"><img src="assets/img/03-interieur.webp" alt="Les pièces de vie"></div><figcaption><span>02</span>Les pièces de vie</figcaption></figure>
+      <figure class="hcard hcard--wide"><div class="hcard__img"><img src="assets/img/02-interieur.webp" data-gen="assets/gen/suite-parentale.jpg" alt="La suite parentale"></div><figcaption><span>03</span>La suite parentale</figcaption></figure>
+      <figure class="hcard"><div class="hcard__img"><img src="assets/img/03-interieur.webp" data-gen="assets/gen/salle-de-bain.jpg" alt="Le bain"></div><figcaption><span>04</span>Le bain face aux sommets</figcaption></figure>
+      <figure class="hcard"><div class="hcard__img"><img src="assets/img/02-interieur.webp" data-gen="assets/gen/detail-matieres.jpg" alt="Les matières"></div><figcaption><span>05</span>Bois, pierre &amp; lin</figcaption></figure>
+    </div>
+    <div class="hgallery__progress"><span></span></div>
   </div>
-  <div class="wrap gal__bar"><button class="gal__auto" type="button" aria-pressed="true">Pause</button><div class="gal__progress"><span></span></div><p class="gal__note">Illustrations non contractuelles</p></div>
 </section>
 
-<!-- LES CHALETS : plan interactif -->
+<!-- ============ CHIFFRES ============ -->
+<section class="figures">
+  <div class="wrap figures__grid">
+    <div class="fig"><b data-count="3">0</b><span>chalets seulement</span></div>
+    <div class="fig"><b><i data-count="137">0</i>–<i data-count="151">0</i></b><span>m² habitables</span></div>
+    <div class="fig"><b data-count="5">0</b><span>chambres par chalet</span></div>
+    <div class="fig"><b data-count="8">0</b><span>min à pied des pistes</span></div>
+  </div>
+</section>
+
+<!-- ============ LES CHALETS ============ -->
 <section class="lots" id="chalets">
   <div class="wrap">
-    <div class="lots__head">
-      <h2 class="h-cond fx">Les trois chalets</h2>
-      <p class="fx">Cinq chambres dans chaque chalet. Survolez ou touchez un chalet pour voir sa fiche.</p>
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">03 — Les lots</p>
+        <h2 class="display reveal">Trois chalets,<br><em>trois caractères.</em></h2>
+      </div>
+      <p class="reveal section-head__aside">Un lieu pour soi, et un patrimoine à louer en saison&nbsp;: la vallée vit été comme hiver, et un chalet neuf à huit minutes à pied des pistes reste un bien rare.</p>
     </div>
     <div class="lots__grid">
-      <div class="plan fx">
-        <img src="assets/gen/exterieur-crepuscule.jpg" alt="Vue aérienne des chalets Mélézia au crépuscule">
-        <button class="pin" data-lot="A" style="--x:26%;--y:40%" aria-label="Chalet A"><b>A</b></button>
-        <button class="pin" data-lot="B" style="--x:39%;--y:37%" aria-label="Chalet B"><b>B</b></button>
-        <button class="pin" data-lot="C" style="--x:68%;--y:46%" aria-label="Chalet C"><b>C</b></button>
-      </div>
-      <div class="sheet">
-        <div class="sheet__tabs" role="tablist">
-          <button role="tab" data-lot="A" aria-selected="true">Chalet A</button>
-          <button role="tab" data-lot="B">Chalet B</button>
-          <button role="tab" data-lot="C">Chalet C</button>
+      <article class="lot tilt"><div class="tilt__inner">
+        <div class="lot__img"><img src="assets/img/01-exterieur.webp" alt="Chalet A" style="object-position:30% 40%"></div>
+        <div class="lot__body">
+          <span class="lot__letter">A</span><h3>Chalet A</h3>
+          <dl><div><dt>Surface</dt><dd><b>151</b> m²</dd></div><div><dt>Chambres</dt><dd><b>5</b></dd></div><div><dt>Dont</dt><dd>1 suite parentale</dd></div></dl>
+          <a href="#contact" class="lot__link">Demander le plan <i>→</i></a>
         </div>
-        <div class="sheet__body">
-          <p class="sheet__letter" data-f="letter">A</p>
-          <table class="spec">
-            <tr><th>Surface habitable</th><td data-f="surface">151 m²</td></tr>
-            <tr><th>Chambres</th><td data-f="rooms">5</td></tr>
-            <tr><th>Dont</th><td data-f="suite">1 suite parentale</td></tr>
-            <tr><th>Exposition</th><td>Plein sud, vue domaine skiable</td></tr>
-            <tr><th>Prix</th><td>Nous consulter</td></tr>
-          </table>
-          <a href="#contact" class="link">Demander le plan du chalet <span data-f="letter2">A</span></a>
+      </div></article>
+      <article class="lot tilt"><div class="tilt__inner">
+        <div class="lot__img"><img src="assets/img/01-exterieur.webp" alt="Chalet B" style="object-position:45% 45%"></div>
+        <div class="lot__body">
+          <span class="lot__letter">B</span><h3>Chalet B</h3>
+          <dl><div><dt>Surface</dt><dd><b>137</b> m²</dd></div><div><dt>Chambres</dt><dd><b>5</b></dd></div><div><dt>Dont</dt><dd>1 suite parentale</dd></div></dl>
+          <a href="#contact" class="lot__link">Demander le plan <i>→</i></a>
         </div>
-      </div>
+      </div></article>
+      <article class="lot tilt"><div class="tilt__inner">
+        <div class="lot__img"><img src="assets/img/01-exterieur.webp" alt="Chalet C" style="object-position:72% 50%"></div>
+        <div class="lot__body">
+          <span class="lot__letter">C</span><h3>Chalet C</h3>
+          <dl><div><dt>Surface</dt><dd><b>138</b> m²</dd></div><div><dt>Chambres</dt><dd><b>5</b></dd></div><div><dt>Dont</dt><dd>5 suites parentales</dd></div></dl>
+          <a href="#contact" class="lot__link">Demander le plan <i>→</i></a>
+        </div>
+      </div></article>
     </div>
   </div>
 </section>
 
-<!-- CONSTRUCTION -->
-<section class="build">
-  <div class="build__img"><img class="par" src="assets/gen/detail-matieres.jpg" alt="Mélèze, pierre et laiton"></div>
-  <div class="build__text">
-    <h2 class="h-cond fx">Construction</h2>
-    <p class="fx">Le haut de gamme se joue dans ce que l'on touche chaque jour : la chaleur du bois, le grain de la pierre, la justesse d'une finition.</p>
-    <table class="spec spec--inv fx">
-      <tr><th>Façade</th><td>Pierre de luzerne</td></tr>
-      <tr><th>Bois</th><td>Mélèze du pays</td></tr>
-      <tr><th>Chauffage</th><td>Pompe à chaleur air/eau</td></tr>
-      <tr><th>Norme</th><td>RE2020</td></tr>
-      <tr><th>Orientation</th><td>Plein sud</td></tr>
-    </table>
-    <p class="build__small fx">La RE2020 impose de consommer moins d'énergie, de réduire l'empreinte carbone du bâtiment sur toute sa durée de vie et de préserver le confort pendant les fortes chaleurs.</p>
-  </div>
-</section>
-
-<!-- ACCÈS -->
-<section class="acces" id="acces">
-  <div class="wrap acces__grid">
-    <h2 class="h-cond fx">Accès</h2>
-    <table class="dist dist--big fx">
-      <tr><th>Gare SNCF</th><td>Briançon</td></tr>
-      <tr><th>Aix-en-Provence</th><td>236 km</td></tr>
-      <tr><th>Marseille</th><td>266 km</td></tr>
-      <tr><th>Avignon</th><td>301 km</td></tr>
-    </table>
-    <div class="acces__addr fx">
-      <p>Chemin des Faïsses<br>05240 La Salle-les-Alpes</p>
-      <a class="link" href="https://www.google.com/maps/search/?api=1&query=Chemin+des+Fa%C3%AFsses+05240+La+Salle-les-Alpes" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
+<!-- ============ PRESTATIONS ============ -->
+<section class="presta" id="prestations">
+  <div class="wrap presta__grid">
+    <div class="presta__visual tilt">
+      <div class="tilt__inner"><img class="parallax-img" src="assets/img/03-interieur.webp" data-gen="assets/gen/detail-matieres.jpg" alt="Bois de mélèze et pierre"></div>
     </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section class="contact" id="contact">
-  <div class="wrap contact__grid">
     <div>
-      <h2 class="h-cond fx">Être rappelé</h2>
-      <p class="fx">Laissez vos coordonnées : nous vous rappelons pour vous présenter le programme et vous envoyer la brochure.</p>
-      <p class="contact__tel fx"><a href="tel:+33682801334">06 82 80 13 34</a><a href="tel:+33490509313">04 90 50 93 13</a><a href="mailto:contact@sopri.eu">contact@sopri.eu</a></p>
-      <p class="contact__sopri fx"><img src="assets/img/medaille-or-sopri.png" alt="">Sopri : prix de l'innovation en géothermie (2004), Médaille d'Or Bâtiments Durables Méditerranéens (2015), Médaille d'Or de l'habitat innovant (2019).</p>
+      <p class="eyebrow">04 — Matériaux &amp; prestations</p>
+      <p class="reveal-words mid-text">Le haut de gamme se joue dans ce que l'on touche chaque jour&nbsp;: la chaleur du bois, le grain de la pierre, la justesse d'une finition.</p>
+      <ul class="presta__list">
+        <li class="reveal"><svg viewBox="0 0 48 48"><path d="M6 40h36M10 40V22l14-12 14 12v18M18 40V28h12v12"/></svg><div><h4>Pierre de luzerne</h4><p>Une façade minérale, ancrée dans le paysage.</p></div></li>
+        <li class="reveal"><svg viewBox="0 0 48 48"><path d="M24 4v40M24 12l-8 8M24 12l8 8M24 22l-10 10M24 22l10 10M14 44h20"/></svg><div><h4>Mélèze du pays</h4><p>Le bois de la vallée, qui se patine avec le temps.</p></div></li>
+        <li class="reveal"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></svg><div><h4>Plein sud, vue domaine</h4><p>Le soleil d'hiver et les pistes en face.</p></div></li>
+        <li class="reveal"><svg viewBox="0 0 48 48"><path d="M24 6c10 6 14 14 14 22a14 14 0 0 1-28 0c0-8 4-16 14-22z"/><path d="M24 20v22M24 30l-6-6M24 34l6-6"/></svg><div><h4>RE2020 &amp; pompe à chaleur</h4><p>Moins d'énergie, moins de carbone, confort d'été préservé.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCALISATION ============ -->
+<section class="loc" id="localisation">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">05 — Localisation</p>
+        <h2 class="display reveal">Entre le vieux village<br><em>et les pistes.</em></h2>
+      </div>
+      <p class="reveal section-head__aside">Chemin des Faïsses, à La Salle-les-Alpes&nbsp;: des ruelles, l'église Saint-Marcellin, et au-delà 250&nbsp;km de pistes sous près de 300 jours de soleil par an.</p>
+    </div>
+    <div class="loc__line">
+      <svg class="loc__svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+        <path class="loc__ridge" d="M0 190 L90 120 L150 150 L240 60 L320 130 L400 90 L470 140 L560 40 L640 120 L720 80 L800 140 L880 70 L1000 150 L1000 220 L0 220Z"/>
+        <path class="loc__path" d="M80 200 C 260 200, 360 170, 500 170 S 760 150, 920 120"/>
+      </svg>
+      <div class="loc__stop" style="--x:8%"><i></i><b>Vieux village</b><span>5 min à pied</span></div>
+      <div class="loc__stop loc__stop--home" style="--x:50%"><i></i><b>Mélézia</b><span>Plein sud</span></div>
+      <div class="loc__stop" style="--x:92%"><i></i><b>Pistes de Villeneuve</b><span>8 min à pied</span></div>
+    </div>
+    <div class="loc__grid">
+      <div class="loc__card reveal"><p class="eyebrow">En train</p><p class="loc__big">Gare SNCF de Briançon</p></div>
+      <div class="loc__card reveal"><p class="eyebrow">En voiture</p>
+        <ul class="loc__km"><li><span>Aix-en-Provence</span><b>236 km</b></li><li><span>Marseille</span><b>266 km</b></li><li><span>Avignon</span><b>301 km</b></li></ul></div>
+      <a class="loc__card loc__card--map reveal" href="https://www.google.com/maps/search/?api=1&query=Chemin+des+Fa%C3%AFsses+05240+La+Salle-les-Alpes" target="_blank" rel="noopener">
+        <p class="eyebrow">Adresse</p><p class="loc__big">Chemin des Faïsses<br>05240 La Salle-les-Alpes</p><span class="lot__link">Ouvrir la carte <i>→</i></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="contact__bg"><img class="parallax-img" src="assets/img/02-interieur.webp" data-gen="assets/gen/salon-cheminee.jpg" alt=""></div>
+  <div class="wrap contact__grid">
+    <div class="contact__intro">
+      <p class="eyebrow">06 — Contact</p>
+      <h2 class="display reveal">Être<br><em>contacté.</em></h2>
+      <p class="reveal">Laissez-nous vos coordonnées, nous vous rappelons pour vous présenter le programme.</p>
+      <div class="contact__direct reveal">
+        <a href="tel:+33682801334">+33 (0)6 82 80 13 34</a>
+        <a href="tel:+33490509313">+33 (0)4 90 50 93 13</a>
+        <a href="mailto:contact@sopri.eu">contact@sopri.eu</a>
+      </div>
+      <div class="awards reveal">
+        <img src="assets/img/medaille-or-sopri.png" alt="Médaille d'or">
+        <p><b>Sopri, primé à trois reprises</b>Prix de l'innovation en géothermie (2004) · Médaille d'Or Bâtiments Durables Méditerranéens (2015) · Médaille d'Or de l'habitat innovant (2019)</p>
+      </div>
     </div>
     <form class="form" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
       <div class="form__row">
-        <label>Nom<input type="text" required autocomplete="family-name"></label>
-        <label>Prénom<input type="text" required autocomplete="given-name"></label>
+        <label><input type="text" placeholder=" " required><span>Nom</span></label>
+        <label><input type="text" placeholder=" " required><span>Prénom</span></label>
       </div>
       <div class="form__row">
-        <label>E-mail<input type="email" required autocomplete="email"></label>
-        <label>Téléphone<input type="tel" autocomplete="tel"></label>
+        <label><input type="email" placeholder=" " required><span>Adresse mail</span></label>
+        <label><input type="tel" placeholder=" "><span>Téléphone</span></label>
       </div>
-      <fieldset class="choice"><legend>Votre projet</legend>
-        <label><input type="radio" name="projet" checked> Résidence secondaire</label>
-        <label><input type="radio" name="projet"> Résidence principale</label>
-        <label><input type="radio" name="projet"> Investissement locatif</label>
+      <fieldset class="chips"><legend>Votre projet</legend>
+        <label><input type="radio" name="projet" checked><span>Résidence secondaire</span></label>
+        <label><input type="radio" name="projet"><span>Résidence principale</span></label>
+        <label><input type="radio" name="projet"><span>Investissement locatif</span></label>
       </fieldset>
-      <label>Message<textarea rows="3"></textarea></label>
-      <label class="form__check"><input type="checkbox" required> J'accepte que Sopri utilise ces informations pour répondre à ma demande.</label>
-      <button class="btn" type="submit">Envoyer la demande</button>
-      <p class="form__ok">Merci, c'est noté. (Maquette : rien n'est envoyé.)</p>
+      <label class="form__full"><textarea rows="2" placeholder=" "></textarea><span>Message</span></label>
+      <label class="form__check"><input type="checkbox" required><span>J'accepte que Sopri utilise ces informations pour répondre à ma demande.</span></label>
+      <div class="form__actions">
+        <button class="btn btn--gold" type="submit">Envoyer</button>
+        <a href="#contact" class="btn btn--ghost">Recevoir la brochure</a>
+      </div>
+      <p class="form__ok">Merci. (Maquette&nbsp;: rien n'est envoyé.)</p>
     </form>
   </div>
 </section>
@@ -204,9 +252,11 @@
 </main>
 
 <footer class="footer">
+  <div class="footer__big">Mélézia</div>
   <div class="wrap footer__row">
-    <img src="assets/img/logo-melezia-blanc.webp" alt="Les Chalets Mélézia" class="footer__logo">
-    <p>Une réalisation Sopri · <a href="https://sopri.eu" target="_blank" rel="noopener">sopri.eu</a><br>Illustrations non contractuelles. Temps de trajet donnés à titre indicatif.</p>
+    <span>Une réalisation Sopri · <a href="https://sopri.eu" target="_blank" rel="noopener">sopri.eu</a></span>
+    <span>Illustrations non contractuelles. Temps de trajet donnés à titre indicatif.</span>
+    <span>Création © La Creative Family, 2026 · Visuels Myisis</span>
   </div>
 </footer>
 
