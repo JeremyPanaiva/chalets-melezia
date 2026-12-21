@@ -37,11 +37,11 @@ if (reduced) {
   }).catch(() => { hero.classList.add('is-still'); ScrollTrigger.refresh(); });
 
   const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .12, ease: 'none' }, .05)
-    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .06, ease: 'none' }, .20)
-    .to('.scene--mid', { opacity: 0, y: -30, duration: .06, ease: 'none' }, .34)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .04, ease: 'none' }, .71)
-    .to('.scene--in', { opacity: 0, duration: .04, ease: 'none' }, .80)
+  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .06, ease: 'none' }, .085)
+    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .05, ease: 'none' }, .17)
+    .to('.scene--mid', { opacity: 0, y: -30, duration: .05, ease: 'none' }, .29)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .675)
+    .to('.scene--in', { opacity: 0, duration: .03, ease: 'none' }, .75)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
@@ -50,7 +50,9 @@ if (reduced) {
 async function startSequence() {
   const r = await fetch('assets/seq/manifest.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('pas de séquence');
-  const { count, pad = 4, ext = 'webp' } = await r.json();
+  const { count, pad = 4, ext = 'webp', stops = [] } = await r.json();
+  // aux arrêts, on montre la photo d'origine (2000 px) au lieu de l'image tirée de la vidéo 720p
+  stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
   const small = innerWidth < 760;
   const dir = small && (await fetch('assets/seq/m/manifest.json', { method: 'HEAD' })).ok ? 'assets/seq/m/' : 'assets/seq/';
   const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
@@ -68,9 +70,13 @@ async function startSequence() {
     canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; drawn = -1; draw();
   };
   function draw() {
-    let i = want;
-    while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
-    const im = frames[i];
+    const stop = stops.find(s => want >= s.from - 1 && want <= s.to + 1 && s.im.complete && s.im.naturalWidth);
+    let i = want, im;
+    if (stop) { im = stop.im; i = 'stop' + stop.from; }
+    else {
+      while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+      im = frames[i];
+    }
     if (!im || !im.complete || !im.naturalWidth || i === drawn) return;
     const s = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
     const w = im.naturalWidth * s, h = im.naturalHeight * s;
@@ -84,7 +90,12 @@ async function startSequence() {
   for (let step of [8, 1]) for (let i = 0; i < count; i += step) load(i);
   addEventListener('resize', size); size();
   $('.hero__photo').style.visibility = 'hidden';
-  return { setProgress(p) { want = Math.round(Math.min(1, Math.max(0, p)) * (count - 1)); load(want); draw(); } };
+  // les arrêts sur photo prennent plus de défilement : on s'y pose un moment
+  const W = 4, acc = [0];
+  for (let k = 0; k < count; k++) acc.push(acc[k] + (stops.some(s => k >= s.from - 1 && k <= s.to + 1) ? W : 1));
+  const total = acc[count];
+  const frameAt = p => { const v = Math.min(1, Math.max(0, p)) * total; let k = 0; while (k < count - 1 && acc[k + 1] <= v) k++; return k; };
+  return { setProgress(p) { want = frameAt(p); load(want); draw(); } };
 }
 
 /* Navigation */
