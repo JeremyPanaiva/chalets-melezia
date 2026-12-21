@@ -40,8 +40,8 @@ if (reduced) {
   tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .06, ease: 'none' }, .085)
     .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .05, ease: 'none' }, .17)
     .to('.scene--mid', { opacity: 0, y: -30, duration: .05, ease: 'none' }, .29)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .675)
-    .to('.scene--in', { opacity: 0, duration: .03, ease: 'none' }, .75)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .705)
+    .to('.scene--in', { opacity: 0, duration: .03, ease: 'none' }, .775)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
