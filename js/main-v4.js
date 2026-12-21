@@ -40,8 +40,8 @@ if (reduced) {
   tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .12, ease: 'none' }, .05)
     .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .06, ease: 'none' }, .20)
     .to('.scene--mid', { opacity: 0, y: -30, duration: .06, ease: 'none' }, .34)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .05, ease: 'none' }, .66)
-    .to('.scene--in', { opacity: 0, duration: .05, ease: 'none' }, .75)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .04, ease: 'none' }, .71)
+    .to('.scene--in', { opacity: 0, duration: .04, ease: 'none' }, .80)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
@@ -74,6 +74,7 @@ async function startSequence() {
     if (!im || !im.complete || !im.naturalWidth || i === drawn) return;
     const s = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
     const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
     drawn = i;
   }
