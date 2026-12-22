@@ -37,12 +37,12 @@ if (reduced) {
   }).catch(() => { hero.classList.add('is-still'); ScrollTrigger.refresh(); });
 
   const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-  // repères du survol (assets/seq/manifest.json) : ciel 0-.10, salon .27-.36, chambre .59-.69, salle de bain .90-1
-  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .04, ease: 'none' }, .085)
-    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .125)
-    .to('.scene--mid', { opacity: 0, y: -30, duration: .03, ease: 'none' }, .195)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .025, ease: 'none' }, .262)
-    .to('.scene--in', { opacity: 0, duration: .025, ease: 'none' }, .34)
+  // repères du survol (assets/seq/manifest.json) : ciel 0-.10, salon .27-.36, chambre .59-.69, salle de bain .90-1 ; timings réglés à l'œil
+  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .05, ease: 'none' }, .085)
+    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .035, ease: 'none' }, .150)
+    .to('.scene--mid', { opacity: 0, y: -30, duration: .03, ease: 'none' }, .212)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .025, ease: 'none' }, .275)
+    .to('.scene--in', { opacity: 0, duration: .025, ease: 'none' }, .340)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
