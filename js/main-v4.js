@@ -3,6 +3,7 @@ const { gsap, ScrollTrigger, Lenis } = window;
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = matchMedia('(max-width:760px), (max-width:950px) and (max-height:500px)');
 const hero = $('.hero'), nav = $('.nav'), dock = $('.dock');
 gsap.registerPlugin(ScrollTrigger);
 document.documentElement.classList.add('js');
@@ -15,7 +16,12 @@ if (!reduced) {
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-const goTo = target => lenis ? lenis.scrollTo(target, { duration: 1.6, offset: 0 }) : target.scrollIntoView();
+// sur téléphone, un saut de plus de deux écrans est direct : on ne refait pas défiler tout le survol
+const goTo = target => {
+  if (!lenis) return target.scrollIntoView();
+  const far = phone.matches && Math.abs(target.getBoundingClientRect().top) > innerHeight * 2;
+  lenis.scrollTo(target, far ? { immediate: true, force: true } : { duration: phone.matches ? .8 : 1.6, offset: 0, force: true });
+};
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const t = $(a.getAttribute('href'));
   if (!t) return;
@@ -66,7 +72,9 @@ async function startSequence() {
   const packs = avif ? (portrait ? m : d) : mw, type = avif ? 'image/avif' : 'image/webp';
   const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
   // aux arrêts, on montre l'image nette de la vidéo (JPG 1920 px) au lieu du WebP
-  stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
+  // (-m : même image recadrée en hauteur, pour les écrans en portrait)
+  const loadStop = s => { if (s.im) return; s.im = new Image(); s.im.decoding = 'async'; s.im.onload = () => { drawn = -1; draw(); }; s.im.src = portrait ? s.img.replace('.jpg', '-m.jpg') : s.img; };
+  portrait ? loadStop(stops[0]) : stops.forEach(loadStop);
   const frames = new Array(count);
   let first; const ready = new Promise((ok, ko) => { first = { ok, ko }; });
   const put = (i, bytes) => {
@@ -100,11 +108,13 @@ async function startSequence() {
     while (k > 0 && !ok(frames[k])) k--;
     return frames[k];
   };
+  // en portrait, on part cadré sur le chalet de droite, puis on revient au centre pendant l'approche
+  const side = () => { if (!portrait) return .5; const t = Math.min(1, Math.max(0, (want - 10) / 90)); return 1 - .5 * t * t * (3 - 2 * t); };
   const paint = (im, alpha) => {
     const s = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
     const w = im.naturalWidth * s, h = im.naturalHeight * s;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    ctx.drawImage(im, (canvas.width - w) * side(), (canvas.height - h) / 2, w, h);
   };
   let shown = [];
   // position décimale : entre deux images de la vidéo, on fond l'une dans l'autre
@@ -123,14 +133,23 @@ async function startSequence() {
   // les trois premiers .bin donnent une image sur 4, pour que le défilement réponde vite ; puis le reste dans
   // l'ordre du survol, deux à la fois
   if (!packs) throw new Error('pas de .bin lisible ici');
-  (async () => {
+  // en portrait (téléphone, souvent en 4G) : une image sur 16 au départ, le reste seulement si on regarde le survol,
+  // tranche par tranche autour de la position
+  const asked = new Set(); let queue = Promise.resolve();
+  const ask = p => { if (asked.has(p)) return; asked.add(p); queue = queue.then(() => unpack(p)).catch(() => asked.delete(p)); };
+  const pump = k => {
+    if (k <= 0 || k >= count - 1) return;
+    packs.slice(1, 3).forEach(ask); stops.forEach(loadStop);
+    packs.slice(3).forEach(p => { if (p.i[0][0] < k + 110 && p.i[p.i.length - 1][0] > k - 30) ask(p); });
+  };
+  if (portrait) unpack(packs[0]).catch(e => first.ko(e));
+  else (async () => {
     for (const p of packs.slice(0, 3)) await unpack(p);
     const rest = packs.slice(3), next = async () => { while (rest.length) await unpack(rest.shift()); };
     await Promise.all([next(), next()]);
   })().catch(e => first.ko(e));
   await ready;
   addEventListener('resize', size); size();
-  $('.hero__photo').style.visibility = 'hidden';
   const acc = [0];
   for (let k = 0; k < count; k++) acc.push(acc[k] + (share ? share[k] : 1));
   const total = acc[count];
@@ -148,19 +167,25 @@ async function startSequence() {
     if (Math.abs(target - want) < .005) want = target;
     ahead(Math.round(want), Math.sign(target - want) || 1); draw();
   });
-  return { setProgress(p) { target = frameAt(p); } };
+  return { setProgress(p) { target = frameAt(p); if (portrait) pump(target); } };
 }
 
 /* Navigation */
 const burger = $('.nav__burger');
-function closeMenu() { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); }
-burger.addEventListener('click', () => burger.setAttribute('aria-expanded', String(nav.classList.toggle('is-open'))));
+function setMenu(on) {
+  nav.classList.toggle('is-open', on); burger.setAttribute('aria-expanded', String(on)); burger.textContent = on ? 'Fermer' : 'Menu';
+  const lock = on && phone.matches;
+  document.documentElement.classList.toggle('is-locked', lock); lock ? lenis?.stop() : lenis?.start();
+}
+function closeMenu() { if (nav.classList.contains('is-open')) setMenu(false); }
+burger.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+phone.addEventListener('change', closeMenu);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 let formVisible = false;
 const onScroll = () => {
   const past = scrollY > hero.offsetHeight - 100;
   nav.classList.toggle('is-solid', past);
-  dock.classList.toggle('is-on', past && !formVisible);
+  dock.classList.toggle('is-on', (past || phone.matches) && !formVisible);
 };
 addEventListener('scroll', onScroll, { passive: true });
 new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; onScroll(); }).observe($('.form'));
@@ -182,10 +207,14 @@ $$('.fx').forEach(el => io.observe(el));
   const sec = $('.explore'), card = $('.explore__card'), intro = $('.explore__intro');
   const pins = $$('.pin'), zoom = $('.explore__zoom'), back = $('.explore__back');
   const polys = $$('.lot'), btns = $$('.explore__list button');
-  let hovered = null, opened = null;
+  const map = $('.explore__map'), photo = $('image', map);
+  photo.setAttribute('href', phone.matches ? photo.dataset.srcM : photo.dataset.src);
+  let hovered = null, opened = null, last = 'A';
   const center = p => { const b = p.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width, b.height]; };
   const show = k => {
-    const key = opened || k;
+    // sur téléphone, une fiche est toujours affichée : la page ne bouge pas sous le doigt
+    const key = opened || k || (phone.matches ? last : null);
+    if (key) last = key;
     polys.forEach(p => p.classList.toggle('is-on', p.dataset.lot === key));
     btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lot === key)));
     sec.classList.toggle('is-hover', !!key);
@@ -198,14 +227,18 @@ $$('.fx').forEach(el => io.observe(el));
     $('[data-f=rooms]', card).textContent = d.rooms;
     $('[data-f=suite]', card).textContent = d.suite;
     $('[data-choose]', card).dataset.choose = key;
-    card.hidden = false; intro.hidden = true;
+    card.hidden = false; intro.hidden = !phone.matches;
   };
   const open = k => {
     opened = k;
     const [cx, cy, w, h] = center(polys.find(p => p.dataset.lot === k));
     const s = Math.min(2.1, Math.max(1.4, 900 / Math.max(w, h * 1.6)));
     const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
-    const tx = clamp(1000 - cx * s + (innerWidth > 760 ? 160 : 0), 2000 * (1 - s)), ty = clamp(562 - cy * s, 1125 * (1 - s));
+    let tx = clamp(1000 - cx * s + 160, 2000 * (1 - s)), ty = clamp(562 - cy * s, 1125 * (1 - s));
+    if (phone.matches) {   // la carte ne montre que VIEW : on centre dedans, sans découvrir le bord de l'image
+      const [x, y, vw, vh] = VIEW, fit = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      tx = fit(x + vw / 2 - cx * s, x + vw - 2000 * s, x); ty = fit(y + vh / 2 - cy * s, y + vh - 1125 * s, y);
+    }
     zoom.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
     back.hidden = false; show(k);
   };
@@ -221,6 +254,10 @@ $$('.fx').forEach(el => io.observe(el));
     b.addEventListener('click', () => opened === b.dataset.lot ? close() : open(b.dataset.lot));
   });
   back.addEventListener('click', close);
+  // cadrage de la carte sur téléphone : les trois chalets entiers dans la largeur de l'écran
+  const VIEW = [330, 120, 1530, 1005];
+  const frame = () => { map.setAttribute('viewBox', phone.matches ? VIEW.join(' ') : '0 0 2000 1125'); close(); };
+  phone.addEventListener('change', frame); if (phone.matches) frame();
   $('[data-choose]', card).addEventListener('click', e => { $('[name=chalet]').value = e.currentTarget.dataset.choose || ''; });
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onLeave: close, onLeaveBack: close });
 }
@@ -231,7 +268,7 @@ $$('.fx').forEach(el => io.observe(el));
   const DUR = 7000;
   sec.style.setProperty('--dur', DUR / 1000 + 's');
   let i = 0, timer = 0, playing = !reduced, seen = false;
-  const arm = () => { clearTimeout(timer); sec.classList.toggle('is-paused', !playing); if (playing && seen) timer = setTimeout(() => go(i + 1), DUR); };
+  const arm = () => { clearTimeout(timer); sec.classList.toggle('is-paused', !playing); if (playing && seen && !phone.matches) timer = setTimeout(() => go(i + 1), DUR); };
   const go = n => {
     i = (n + figs.length) % figs.length;
     figs.forEach((f, k) => { f.classList.toggle('is-on', k === i); if (k === (i + 1) % figs.length) $('img', f).loading = 'eager'; });

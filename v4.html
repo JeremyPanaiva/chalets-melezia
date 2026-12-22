@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <script>/* Versions : ?v=1 première, ?v=2 orange, ?v=3 sobre, ?v=4 immersive ; ?v=4 par défaut (sans ?v=, index.html renvoie vers la v4) */(function(){var P={'1':'v1.html','2':'v2.html','3':'./','4':'v4.html'},D='4',me='4',q=new URLSearchParams(location.search),v=q.get('v'),t=P[v]?v:(me==='3'?D:me);if(t!==me){location.replace(P[t]+'?v='+t+location.hash);return}if(v!==me){q.set('v',me);history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1417">
 <meta name="robots" content="noindex, nofollow">
 <title>Les Chalets Mélézia, Serre Chevalier | Sopri</title>
 <meta name="description" content="Trois chalets neufs de 137 à 151 m² à La Salle-les-Alpes, exposés plein sud face au domaine skiable de Serre Chevalier. Une réalisation Sopri.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/gen/survol-ciel.jpg">
-<link rel="stylesheet" href="css/style-v4.css">
+<link rel="preload" as="image" href="assets/gen/survol-ciel.jpg" media="(min-width:760px), (min-aspect-ratio:66/100)">
+<link rel="preload" as="image" href="assets/gen/survol-ciel-m.jpg" media="(max-width:759.98px) and (max-aspect-ratio:65.99/100)">
+<link rel="stylesheet" href="css/style-v4.css?m=1">
 </head>
 <body>
 <a class="skip" href="#chalets">Aller au contenu</a>
@@ -35,16 +37,21 @@
 <!-- 1. Ouverture : on traverse les nuages, on approche, on entre -->
 <section class="hero" aria-label="Les Chalets Mélézia">
   <div class="hero__stage">
-    <img class="hero__photo" src="assets/gen/survol-ciel.jpg" alt="Les chalets Mélézia vus du ciel, sous la neige, fenêtres éclairées">
+    <picture>
+      <source media="(max-width:759.98px) and (max-aspect-ratio:65.99/100)" srcset="assets/gen/survol-ciel-m.jpg">
+      <img class="hero__photo" src="assets/gen/survol-ciel.jpg" alt="Les chalets Mélézia vus du ciel, sous la neige, fenêtres éclairées">
+    </picture>
     <canvas class="hero__canvas" aria-hidden="true"></canvas>
     <div class="hero__shade"></div>
 
     <div class="scene scene--title">
       <h1>Les Chalets<br>Mélézia</h1>
       <p class="label">Serre Chevalier · Hautes-Alpes</p>
+      <p class="hero__facts m-only">Trois chalets neufs de 137 à 151 m², plein sud, à 8 min à pied des pistes.</p>
     </div>
     <p class="hero__by"><span class="label">Une réalisation</span><img src="assets/img/logo-sopri.jpg" alt="Sopri" width="116" height="150"></p>
-    <p class="hero__hint label" aria-hidden="true">Défiler</p>
+    <p class="hero__hint label" aria-hidden="true">Défiler<span class="m-only"> pour visiter</span></p>
+    <a href="#chalets" class="hero__skip m-only">Voir les chalets</a>
 
     <div class="scene scene--mid" aria-hidden="true">
       <p class="display">Plein sud,<br>face aux pistes.</p>
@@ -61,7 +68,7 @@
   <div class="explore__stage">
     <svg class="explore__map" viewBox="0 0 2000 1125" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vue d'ensemble des trois chalets">
       <g class="explore__zoom">
-        <image href="assets/gen/exterieur-crepuscule.jpg" width="2000" height="1125"/>
+        <image data-src="assets/gen/exterieur-crepuscule.jpg" data-src-m="assets/gen/exterieur-crepuscule-m.webp" width="2000" height="1125"/>
         <rect class="explore__dim" width="2000" height="1125"/>
         <polygon class="lot" data-lot="A" points="390,478 538,360 612,424 616,782 440,742 424,640 420,500"/>
         <polygon class="lot" data-lot="B" points="612,424 685,368 760,410 880,445 1105,474 1100,492 1062,500 1062,822 890,826 860,778 616,782"/>
@@ -103,10 +110,10 @@
 <!-- 3. Les pièces -->
 <section class="rooms" id="interieurs" aria-roledescription="diaporama" aria-label="Intérieurs">
   <div class="rooms__stage">
-    <figure class="is-on"><img src="assets/gen/salon-cheminee.jpg" alt="Séjour avec cheminée suspendue et grandes baies"></figure>
-    <figure><img src="assets/img/03-interieur.webp" alt="Salle à manger sous charpente" loading="lazy"></figure>
-    <figure><img src="assets/gen/suite-parentale.jpg" alt="Suite parentale face aux sommets" loading="lazy"></figure>
-    <figure><img src="assets/gen/salle-de-bain.jpg" alt="Salle de bains devant une baie" loading="lazy"></figure>
+    <figure class="is-on"><img src="assets/gen/salon-cheminee.jpg" srcset="assets/gen/salon-cheminee-m.webp 1400w, assets/gen/salon-cheminee.jpg 2000w" sizes="(max-width:760px) 100vw, 2000px" alt="Séjour avec cheminée suspendue et grandes baies" loading="lazy"><figcaption>Séjour</figcaption></figure>
+    <figure><img src="assets/img/03-interieur.webp" srcset="assets/img/03-interieur-m.webp 1400w, assets/img/03-interieur.webp 1920w" sizes="(max-width:760px) 100vw, 1920px" alt="Salle à manger sous charpente" loading="lazy"><figcaption>Salle à manger</figcaption></figure>
+    <figure><img src="assets/gen/suite-parentale.jpg" srcset="assets/gen/suite-parentale-m.webp 1400w, assets/gen/suite-parentale.jpg 2000w" sizes="(max-width:760px) 100vw, 2000px" alt="Suite parentale face aux sommets" loading="lazy"><figcaption>Suite parentale</figcaption></figure>
+    <figure><img src="assets/gen/salle-de-bain.jpg" srcset="assets/gen/salle-de-bain-m.webp 1400w, assets/gen/salle-de-bain.jpg 2000w" sizes="(max-width:760px) 100vw, 2000px" alt="Salle de bains devant une baie" loading="lazy"><figcaption>Salle de bains</figcaption></figure>
   </div>
   <div class="rooms__shade"></div>
   <div class="rooms__head">
@@ -128,7 +135,7 @@
 <!-- 4. Construction -->
 <section class="build section" id="construction">
   <div class="wrap build__grid">
-    <figure class="fx"><img src="assets/gen/detail-matieres.jpg" alt="Bois et pierre" loading="lazy" width="1598" height="2000"></figure>
+    <figure class="fx"><img src="assets/gen/detail-matieres.jpg" srcset="assets/gen/detail-matieres-m.webp 900w, assets/gen/detail-matieres.jpg 1598w" sizes="(max-width:760px) 100vw, 1598px" alt="Bois et pierre" loading="lazy" width="1598" height="2000"></figure>
     <div>
       <h2 class="fx">Mélèze du pays,<br>pierre de luzerne</h2>
       <p class="fx">Mélézia tient son nom du mélèze, l'arbre de la vallée. Son bois prend la lumière, se patine et traverse le temps. Il compose les façades avec la pierre de luzerne.</p>
@@ -165,6 +172,7 @@
           <div><dt>Avignon</dt><dd>301 km</dd></div>
         </dl>
         <p class="fx situation__addr">Chemin des Faïsses<br>05240 La Salle-les-Alpes</p>
+        <a class="situation__go m-only" href="https://www.google.com/maps/dir/?api=1&amp;destination=Chemin%20des%20Fa%C3%AFsses%2C%2005240%20La%20Salle-les-Alpes" target="_blank" rel="noopener">Ouvrir l'itinéraire</a>
         <p class="fx situation__rent">La vallée vit été comme hiver. Entre deux séjours, un chalet proche des pistes peut aussi se prêter à la location saisonnière.</p>
       </div>
     </div>
@@ -220,11 +228,14 @@
   </div>
 </footer>
 
-<a href="#contact" class="dock">Demander le dossier</a>
+<div class="dock">
+  <a href="tel:+33682801334">Appeler</a>
+  <a href="#contact">Demander le dossier</a>
+</div>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="js/main-v4.js"></script>
+<script type="module" src="js/main-v4.js?m=1"></script>
 </body>
 </html>
