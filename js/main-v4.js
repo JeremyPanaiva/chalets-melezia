@@ -22,7 +22,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); closeMenu(); goTo(t);
 }));
 
-/* 1. Ouverture : survol filmé de la vallée jusqu au salon */
+/* 1. Ouverture : survol filmé, du ciel à la salle de bain */
 if (reduced) {
   hero.classList.add('is-still');
 } else {
@@ -37,33 +37,48 @@ if (reduced) {
   }).catch(() => { hero.classList.add('is-still'); ScrollTrigger.refresh(); });
 
   const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .06, ease: 'none' }, .085)
-    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .05, ease: 'none' }, .17)
-    .to('.scene--mid', { opacity: 0, y: -30, duration: .05, ease: 'none' }, .29)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .705)
-    .to('.scene--in', { opacity: 0, duration: .03, ease: 'none' }, .775)
+  // repères du survol (assets/seq/manifest.json) : ciel 0-.10, salon .27-.36, chambre .59-.69, salle de bain .90-1 ; timings réglés à l'œil
+  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .05, ease: 'none' }, .085)
+    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .035, ease: 'none' }, .150)
+    .to('.scene--mid', { opacity: 0, y: -30, duration: .03, ease: 'none' }, .212)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .025, ease: 'none' }, .275)
+    .to('.scene--in', { opacity: 0, duration: .025, ease: 'none' }, .340)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
 
-/* Survol filmé : suite d'images WebP lue au défilement (assets/seq). Sans elle, on garde l'ouverture WebGL. */
+/* Survol filmé : suite d'images WebP lue au défilement (assets/seq). Sans elle, on garde l'ouverture WebGL.
+   Les images sont regroupées dans quelques .bin (d = ordinateur, m = téléphone) : manifest.json donne pour chacun
+   la liste [numéro d'image, taille en octets]. On les découpe au fil du téléchargement. */
 async function startSequence() {
   const r = await fetch('assets/seq/manifest.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('pas de séquence');
-  const { count, pad = 4, ext = 'webp', stops = [] } = await r.json();
-  // aux arrêts, on montre la photo d'origine (2000 px) au lieu de l'image tirée de la vidéo 720p
-  stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
-  const small = innerWidth < 760;
-  const dir = small && (await fetch('assets/seq/m/manifest.json', { method: 'HEAD' })).ok ? 'assets/seq/m/' : 'assets/seq/';
-  const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
-  const frames = new Array(count);
-  const src = i => dir + 'f-' + String(i + 1).padStart(pad, '0') + '.' + ext;
+  const { count, stops = [], d, m } = await r.json();
   let want = 0, drawn = -1;
-  const load = i => {
-    if (frames[i]) return frames[i];
-    const im = new Image(); im.decoding = 'async'; im.src = src(i);
-    im.onload = () => { if (Math.abs(i - want) < 3) draw(); };
-    return (frames[i] = im);
+  const packs = innerWidth < 760 && m ? m : d;
+  const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
+  // aux arrêts, on montre l'image nette de la vidéo (JPG 1920 px) au lieu du WebP
+  stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
+  const frames = new Array(count);
+  let first; const ready = new Promise((ok, ko) => { first = { ok, ko }; });
+  const put = (i, bytes) => {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { if (!i) first.ok(); if (Math.abs(i - want) < 3) draw(); };
+    im.onerror = () => { if (!i) first.ko(new Error('image 1 illisible')); };
+    im.src = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+    frames[i] = im;
+  };
+  const unpack = async ({ f, i }) => {
+    const res = await fetch('assets/seq/' + f);
+    if (!res.ok) throw new Error(f);
+    const rd = res.body.getReader();
+    let buf = new Uint8Array(0), k = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (value) { const b = new Uint8Array(buf.length + value.length); b.set(buf); b.set(value, buf.length); buf = b; }
+      while (k < i.length && buf.length >= i[k][1]) { const [n, len] = i[k++]; put(n, buf.slice(0, len)); buf = buf.subarray(len); }
+      if (done) break;
+    }
   };
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -84,10 +99,11 @@ async function startSequence() {
     ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
     drawn = i;
   }
-  // d'abord une image sur 8, puis le reste, pour que le défilement réponde vite
-  load(0);
-  await new Promise((ok, ko) => { frames[0].onload = ok; frames[0].onerror = ko; });
-  for (let step of [8, 1]) for (let i = 0; i < count; i += step) load(i);
+  // les deux premiers .bin donnent une image sur 8, pour que le défilement réponde vite ; puis le reste en parallèle
+  if (!packs) throw new Error('manifeste sans .bin');
+  (async () => { await unpack(packs[0]); await unpack(packs[1]); await Promise.all(packs.slice(2).map(unpack)); })()
+    .catch(e => first.ko(e));
+  await ready;
   addEventListener('resize', size); size();
   $('.hero__photo').style.visibility = 'hidden';
   // les arrêts sur photo prennent plus de défilement : on s'y pose un moment
@@ -95,7 +111,7 @@ async function startSequence() {
   for (let k = 0; k < count; k++) acc.push(acc[k] + (stops.some(s => k >= s.from - 1 && k <= s.to + 1) ? W : 1));
   const total = acc[count];
   const frameAt = p => { const v = Math.min(1, Math.max(0, p)) * total; let k = 0; while (k < count - 1 && acc[k + 1] <= v) k++; return k; };
-  return { setProgress(p) { want = frameAt(p); load(want); draw(); } };
+  return { setProgress(p) { want = frameAt(p); draw(); } };
 }
 
 /* Navigation */

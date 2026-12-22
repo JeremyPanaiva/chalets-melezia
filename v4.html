@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>/* Versions : ?v=1 première, ?v=2 orange, ?v=3 sobre, ?v=4 immersive ; ?v=3 par défaut */(function(){var P={'1':'v1.html','2':'v2.html','3':'./','4':'v4.html'},D='3',me='4',q=new URLSearchParams(location.search),v=q.get('v'),t=P[v]?v:(me==='3'?D:me);if(t!==me){location.replace(P[t]+'?v='+t+location.hash);return}if(v!==me){q.set('v',me);history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
+<script>/* Versions : ?v=1 première, ?v=2 orange, ?v=3 sobre, ?v=4 immersive ; ?v=4 par défaut (sans ?v=, index.html renvoie vers la v4) */(function(){var P={'1':'v1.html','2':'v2.html','3':'./','4':'v4.html'},D='4',me='4',q=new URLSearchParams(location.search),v=q.get('v'),t=P[v]?v:(me==='3'?D:me);if(t!==me){location.replace(P[t]+'?v='+t+location.hash);return}if(v!==me){q.set('v',me);history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Les Chalets Mélézia, Serre Chevalier | Sopri</title>
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/gen/vue-vallee.jpg">
+<link rel="preload" as="image" href="assets/gen/survol-ciel.jpg">
 <link rel="stylesheet" href="css/style-v4.css">
 </head>
 <body>
@@ -35,7 +35,7 @@
 <!-- 1. Ouverture : on traverse les nuages, on approche, on entre -->
 <section class="hero" aria-label="Les Chalets Mélézia">
   <div class="hero__stage">
-    <img class="hero__photo" src="assets/gen/vue-vallee.jpg" alt="La vallée de Serre Chevalier au crépuscule, avec les trois chalets Mélézia au-dessus du village">
+    <img class="hero__photo" src="assets/gen/survol-ciel.jpg" alt="Les chalets Mélézia vus du ciel, sous la neige, fenêtres éclairées">
     <canvas class="hero__canvas" aria-hidden="true"></canvas>
     <div class="hero__shade"></div>
 
