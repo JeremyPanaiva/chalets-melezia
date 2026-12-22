@@ -54,7 +54,7 @@ if (reduced) {
 async function startSequence() {
   const r = await fetch('assets/seq/manifest.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('pas de séquence');
-  const { count, stops = [], d, m } = await r.json();
+  const { count, stops = [], d, m, w = 4 } = await r.json();
   let want = 0, drawn = -1;
   const packs = innerWidth < 760 && innerWidth < innerHeight * .66 && m ? m : d;
   const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
@@ -120,8 +120,8 @@ async function startSequence() {
   await ready;
   addEventListener('resize', size); size();
   $('.hero__photo').style.visibility = 'hidden';
-  // les arrêts sur photo prennent plus de défilement : on s'y pose un moment
-  const W = 4, acc = [0];
+  // les arrêts sur photo prennent w fois plus de défilement qu'une image : on s'y pose un moment
+  const W = w, acc = [0];
   for (let k = 0; k < count; k++) acc.push(acc[k] + (stops.some(s => k >= s.from - 1 && k <= s.to + 1) ? W : 1));
   const total = acc[count];
   const frameAt = p => {
