@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
-<script>/* Versions : ?v=1 première, ?v=2 orange, ?v=3 sobre, ?v=4 immersive ; ?v=3 par défaut */(function(){var P={'1':'v1.html','2':'v2.html','3':'./','4':'v4.html'},D='3',me='2',q=new URLSearchParams(location.search),v=q.get('v'),t=P[v]?v:(me==='3'?D:me);if(t!==me){location.replace(P[t]+'?v='+t+location.hash);return}if(v!==me){q.set('v',me);history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
+<script>/* Versions : ?v=1 première, ?v=2 orange, ?v=3 sobre, ?v=4 immersive ; ?v=4 par défaut (sans ?v=, index.html renvoie vers la v4) */(function(){var P={'1':'v1.html','2':'v2.html','3':'./','4':'v4.html'},D='4',me='2',q=new URLSearchParams(location.search),v=q.get('v'),t=P[v]?v:(me==='3'?D:me);if(t!==me){location.replace(P[t]+'?v='+t+location.hash);return}if(v!==me){q.set('v',me);history.replaceState(null,'',location.pathname+'?'+q+location.hash)}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Les Chalets Mélézia · Trois chalets à La Salle-les-Alpes, Serre Chevalier</title>
