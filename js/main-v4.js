@@ -49,13 +49,14 @@ if (reduced) {
 
 /* Survol filmé : suite d'images WebP lue au défilement (assets/seq). Sans elle, on garde l'ouverture WebGL.
    Les images sont regroupées dans quelques .bin (d = ordinateur, m = téléphone) : manifest.json donne pour chacun
-   la liste [numéro d'image, taille en octets]. On les découpe au fil du téléchargement. */
+   la liste [numéro d'image, taille en octets] (taille 0 : même image que la précédente). On les découpe au fil
+   du téléchargement. Les images m sont un recadrage central en hauteur pleine, pour les écrans en portrait. */
 async function startSequence() {
   const r = await fetch('assets/seq/manifest.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('pas de séquence');
   const { count, stops = [], d, m } = await r.json();
   let want = 0, drawn = -1;
-  const packs = innerWidth < 760 && m ? m : d;
+  const packs = innerWidth < 760 && innerWidth < innerHeight * .66 && m ? m : d;
   const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
   // aux arrêts, on montre l'image nette de la vidéo (JPG 1920 px) au lieu du WebP
   stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
@@ -66,17 +67,17 @@ async function startSequence() {
     im.onload = () => { if (!i) first.ok(); if (Math.abs(i - want) < 3) draw(); };
     im.onerror = () => { if (!i) first.ko(new Error('image 1 illisible')); };
     im.src = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
-    frames[i] = im;
+    return (frames[i] = im);
   };
   const unpack = async ({ f, i }) => {
     const res = await fetch('assets/seq/' + f);
     if (!res.ok) throw new Error(f);
     const rd = res.body.getReader();
-    let buf = new Uint8Array(0), k = 0;
+    let buf = new Uint8Array(0), k = 0, prev;
     for (;;) {
       const { done, value } = await rd.read();
       if (value) { const b = new Uint8Array(buf.length + value.length); b.set(buf); b.set(value, buf.length); buf = b; }
-      while (k < i.length && buf.length >= i[k][1]) { const [n, len] = i[k++]; put(n, buf.slice(0, len)); buf = buf.subarray(len); }
+      while (k < i.length && buf.length >= i[k][1]) { const [n, len] = i[k++]; prev = len ? put(n, buf.slice(0, len)) : (frames[n] = prev); buf = buf.subarray(len); }
       if (done) break;
     }
   };

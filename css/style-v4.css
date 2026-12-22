@@ -36,26 +36,28 @@ h3{font-size:28px;line-height:1.15}
 
 /* 1. Ouverture */
 .hero{height:640vh;background:var(--night)}
-.hero__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
+.hero__stage{position:sticky;top:0;--bar:0px;height:100vh;height:100svh;overflow:hidden;color:#fff}
+/* sur iPhone, l'écran grandit quand la barre d'adresse se replie : le survol prend la grande hauteur, les textes restent au-dessus de la barre */
+@supports (height:100lvh){.hero__stage{--bar:calc(100lvh - 100svh);height:100lvh}}
 .hero__photo,.hero__canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero__canvas{opacity:0;transition:opacity 1.2s}
 .hero.is-live .hero__canvas{opacity:1}
 .hero__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(14,20,23,.42),transparent 55%),linear-gradient(transparent 60%,rgba(14,20,23,.45))}
 .scene{position:absolute;left:var(--pad);right:var(--pad)}
-.scene--title{bottom:clamp(110px,18vh,190px)}
+.scene--title{bottom:calc(clamp(110px,18vh,190px) + var(--bar))}
 .scene--title h1{font-size:clamp(64px,9.5vw,168px);line-height:.9;letter-spacing:-.02em}
 .scene--title .label{margin-top:28px;display:flex;align-items:center;gap:18px}
 .scene--title .label::before{content:"";width:56px;height:1px;background:currentColor;opacity:.7}
-.scene--mid,.scene--in{top:50%;transform:translateY(-50%);text-align:center;opacity:0}
+.scene--mid,.scene--in{top:calc(50% - var(--bar) / 2);transform:translateY(-50%);text-align:center;opacity:0}
 .display{font-size:clamp(44px,6.4vw,104px);line-height:.98}
 .scene--mid .label{margin-top:26px}
-.hero__by{position:absolute;right:var(--pad);bottom:40px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hero__by{position:absolute;right:var(--pad);bottom:calc(40px + var(--bar));display:flex;flex-direction:column;align-items:center;gap:10px}
 .hero__by img{width:52px}
 .hero__by .label{font-size:10px}
-.hero__hint{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.hero__hint{position:absolute;left:50%;bottom:calc(36px + var(--bar));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
 .hero__hint::after{content:"";width:1px;height:46px;background:linear-gradient(currentColor,transparent);animation:hint 2.4s ease-in-out infinite}
 @keyframes hint{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.hero.is-still{height:100svh}.hero.is-still .scene--mid,.hero.is-still .scene--in{display:none}
+.hero.is-still{height:100vh;height:100lvh}.hero.is-still .scene--mid,.hero.is-still .scene--in{display:none}
 
 /* 2. Explorateur */
 .explore{background:var(--night);color:var(--on-night)}
@@ -184,8 +186,8 @@ address a{text-decoration:none}address a:hover{text-decoration:underline}
   .nav{height:68px}
   .nav__logo img{width:116px}
   .hero{height:540vh}
-  .scene--title{bottom:150px}
-  .hero__by{bottom:28px}.hero__by img{width:40px}
+  .scene--title{bottom:calc(150px + var(--bar))}
+  .hero__by{bottom:calc(28px + var(--bar))}.hero__by img{width:40px}
   .hero__hint{display:none}
   .explore__stage{height:auto;min-height:100svh;display:flex;flex-direction:column}
   .explore__map{position:relative;height:56svh;flex:none}
