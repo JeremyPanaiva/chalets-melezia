@@ -35,7 +35,7 @@ h3{font-size:28px;line-height:1.15}
 .nav.is-solid{background:rgba(14,20,23,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 
 /* 1. Ouverture */
-.hero{height:640vh;background:var(--night)}
+.hero{height:800vh;background:var(--night)}
 .hero__stage{position:sticky;top:0;--bar:0px;height:100vh;height:100svh;overflow:hidden;color:#fff}
 /* sur iPhone, l'écran grandit quand la barre d'adresse se replie : le survol prend la grande hauteur, les textes restent au-dessus de la barre */
 @supports (height:100lvh){.hero__stage{--bar:calc(100lvh - 100svh);height:100lvh}}
