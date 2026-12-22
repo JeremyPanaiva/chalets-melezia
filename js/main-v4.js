@@ -85,20 +85,33 @@ async function startSequence() {
     const d = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; drawn = -1; draw();
   };
-  function draw() {
-    const stop = stops.find(s => want >= s.from - 1 && want <= s.to + 1 && s.im.complete && s.im.naturalWidth);
-    let i = want, im;
-    if (stop) { im = stop.im; i = 'stop' + stop.from; }
-    else {
-      while (i > 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
-      im = frames[i];
-    }
-    if (!im || !im.complete || !im.naturalWidth || i === drawn) return;
+  // image à montrer pour la position k : la photo de l'arrêt, sinon l'image chargée la plus proche avant
+  const ok = im => im && im.complete && im.naturalWidth;
+  const imageAt = k => {
+    const stop = stops.find(s => k >= s.from - 1 && k <= s.to + 1 && ok(s.im));
+    if (stop) return stop.im;
+    while (k > 0 && !ok(frames[k])) k--;
+    return frames[k];
+  };
+  const paint = (im, alpha) => {
     const s = Math.max(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
     const w = im.naturalWidth * s, h = im.naturalHeight * s;
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = alpha;
     ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-    drawn = i;
+  };
+  let shown = [];
+  // position décimale : entre deux images de la vidéo, on fond l'une dans l'autre
+  function draw() {
+    const k = Math.floor(want), f = want - k;
+    const a = imageAt(k), b = f > .02 && k + 1 < count ? imageAt(k + 1) : a;
+    if (!ok(a)) return;
+    const key = a === b ? k : k + Math.round(f * 50) / 50;
+    if (key === drawn && a === shown[0] && b === shown[1]) return;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    paint(a, 1);
+    if (b !== a && ok(b)) paint(b, f);
+    ctx.globalAlpha = 1;
+    drawn = key; shown = [a, b];
   }
   // les deux premiers .bin donnent une image sur 8, pour que le défilement réponde vite ; puis le reste en parallèle
   if (!packs) throw new Error('manifeste sans .bin');
@@ -111,8 +124,21 @@ async function startSequence() {
   const W = 4, acc = [0];
   for (let k = 0; k < count; k++) acc.push(acc[k] + (stops.some(s => k >= s.from - 1 && k <= s.to + 1) ? W : 1));
   const total = acc[count];
-  const frameAt = p => { const v = Math.min(1, Math.max(0, p)) * total; let k = 0; while (k < count - 1 && acc[k + 1] <= v) k++; return k; };
-  return { setProgress(p) { want = frameAt(p); draw(); } };
+  const frameAt = p => {
+    const v = Math.min(1, Math.max(0, p)) * total; let k = 0;
+    while (k < count - 1 && acc[k + 1] <= v) k++;
+    return Math.min(count - 1, k + (v - acc[k]) / (acc[k + 1] - acc[k]));
+  };
+  // la position affichée rejoint en douceur celle du défilement ; on prépare les images qui arrivent
+  let target = 0;
+  const ahead = k => { for (let j = k - 2; j <= k + 6; j++) { const im = frames[j]; if (ok(im) && !im.ready) { im.ready = 1; im.decode?.().catch(() => {}); } } };
+  gsap.ticker.add((t, dt) => {
+    if (Math.abs(target - want) < .005) return;
+    want += (target - want) * (1 - Math.exp(-dt / 90));
+    if (Math.abs(target - want) < .005) want = target;
+    ahead(Math.round(want + Math.sign(target - want) * 2)); draw();
+  });
+  return { setProgress(p) { target = frameAt(p); } };
 }
 
 /* Navigation */
