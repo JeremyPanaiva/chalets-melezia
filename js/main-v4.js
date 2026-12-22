@@ -22,7 +22,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); closeMenu(); goTo(t);
 }));
 
-/* 1. Ouverture : survol filmé de la vallée jusqu au salon */
+/* 1. Ouverture : survol filmé, du ciel à la salle de bain */
 if (reduced) {
   hero.classList.add('is-still');
 } else {
@@ -37,11 +37,12 @@ if (reduced) {
   }).catch(() => { hero.classList.add('is-still'); ScrollTrigger.refresh(); });
 
   const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .06, ease: 'none' }, .085)
-    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .05, ease: 'none' }, .17)
-    .to('.scene--mid', { opacity: 0, y: -30, duration: .05, ease: 'none' }, .29)
-    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .705)
-    .to('.scene--in', { opacity: 0, duration: .03, ease: 'none' }, .775)
+  // repères du survol (assets/seq/manifest.json) : ciel 0-.06, salon .27-.33, chambre .61-.67, salle de bain .94-1
+  tl.to('.scene--title, .hero__by, .hero__hint', { opacity: 0, y: -40, duration: .04, ease: 'none' }, .05)
+    .fromTo('.scene--mid', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .03, ease: 'none' }, .09)
+    .to('.scene--mid', { opacity: 0, y: -30, duration: .03, ease: 'none' }, .16)
+    .fromTo('.scene--in', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .025, ease: 'none' }, .255)
+    .to('.scene--in', { opacity: 0, duration: .025, ease: 'none' }, .325)
     .to({}, { duration: .0 }, 1);
   gsap.from('.scene--title h1, .scene--title .label, .hero__by', { opacity: 0, y: 24, duration: 1.6, stagger: .12, ease: 'power3.out', delay: .2 });
 }
@@ -51,14 +52,14 @@ async function startSequence() {
   const r = await fetch('assets/seq/manifest.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('pas de séquence');
   const { count, pad = 4, ext = 'webp', stops = [] } = await r.json();
-  // aux arrêts, on montre la photo d'origine (2000 px) au lieu de l'image tirée de la vidéo 720p
-  stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
+  let want = 0, drawn = -1;
   const small = innerWidth < 760;
   const dir = small && (await fetch('assets/seq/m/manifest.json', { method: 'HEAD' })).ok ? 'assets/seq/m/' : 'assets/seq/';
   const canvas = $('.hero__canvas'), ctx = canvas.getContext('2d');
+  // aux arrêts, on montre l'image nette de la vidéo (JPG 1920 px) au lieu du WebP
+  stops.forEach(s => { s.im = new Image(); s.im.decoding = 'async'; s.im.src = s.img; s.im.onload = () => { drawn = -1; draw(); }; });
   const frames = new Array(count);
   const src = i => dir + 'f-' + String(i + 1).padStart(pad, '0') + '.' + ext;
-  let want = 0, drawn = -1;
   const load = i => {
     if (frames[i]) return frames[i];
     const im = new Image(); im.decoding = 'async'; im.src = src(i);
